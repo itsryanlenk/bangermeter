@@ -105,7 +105,8 @@ function issueBody(report, opts) {
     (report.baseline ? " (`" + short(report.baseline.sha) + "`)." : "."));
   section(L, "The alarm itself is broken", report.fatal.map(f => f.message));
   section(L, "Needs you — score-moving", report.needsYou.filter(f => f.severity === "score-moving").map(needsYouLine));
-  section(L, "Needs you — inert (no score effect today)", report.needsYou.filter(f => f.severity !== "score-moving").map(needsYouLine));
+  section(L, "Needs you — reference or separate scoring path", report.needsYou.filter(f => f.severity === "reference").map(needsYouLine));
+  section(L, "Needs you — inert (no score effect today)", report.needsYou.filter(f => f.severity === "inert").map(needsYouLine));
   section(L, MECHANICAL[o.mechanical] || MECHANICAL.none, report.auto.map(datedLine));
   section(L, "Re-verify: cited files touched since they were checked", report.review.map(reviewLine));
   section(L, "For information: vm-ranker/params.rs lags param.rs (weights.js follows param.rs)", (report.lagging || []).map(lagLine));

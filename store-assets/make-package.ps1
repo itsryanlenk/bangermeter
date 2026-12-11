@@ -10,29 +10,30 @@ $guard = Join-Path $PSScriptRoot "package-guard.js"
 & node $guard --pre @args
 if ($LASTEXITCODE -ne 0) { throw "package guard failed - not packaging" }
 
-$ext = "D:\Twitter Tweet Scan\extension"
-$distDir = "D:\Twitter Tweet Scan\dist"
+$root = Split-Path -Parent $PSScriptRoot
+$ext = Join-Path $root "extension"
+$distDir = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $distDir | Out-Null
 
-$manifest = Get-Content -Raw -Encoding UTF8 "$ext\manifest.json" | ConvertFrom-Json
+$manifest = Get-Content -Raw -Encoding UTF8 "$ext/manifest.json" | ConvertFrom-Json
 $version = $manifest.version
-$zip = "$distDir\bangermeter-$version.zip"
+$zip = "$distDir/bangermeter-$version.zip"
 if (Test-Path $zip) { [System.IO.File]::Delete($zip) }
 
 $items = @(
-  "$ext\manifest.json",
-  "$ext\weights.js",
-  "$ext\scoring.js",
-  "$ext\content.js",
-  "$ext\styles.css",
-  "$ext\popup.html",
-  "$ext\popup.js",
-  "$ext\background.js",
-  "$ext\welcome.html",
-  "$ext\welcome.js",
-  "$ext\i18n.js",
-  "$ext\_locales",
-  "$ext\icons"
+  "$ext/manifest.json",
+  "$ext/weights.js",
+  "$ext/scoring.js",
+  "$ext/content.js",
+  "$ext/styles.css",
+  "$ext/popup.html",
+  "$ext/popup.js",
+  "$ext/background.js",
+  "$ext/welcome.html",
+  "$ext/welcome.js",
+  "$ext/i18n.js",
+  "$ext/_locales",
+  "$ext/icons"
 )
 # Not Compress-Archive: in Windows PowerShell 5.1 it writes backslashes into
 # entry names (icons\icon16.png), and Chrome finds _locales/en/messages.json only

@@ -38,7 +38,7 @@ test("acceptance 8: numbers gate passes receipt figures and fails invented ones"
 
 test("numbers gate ignores dates, timestamps, versions, and published weights", () => {
   assert.deepEqual(gates.numbers("Synced 2026-09-24T16:24:49Z, weights v0.10.2, on Sep 25, 2026."), []);
-  assert.deepEqual(gates.numbers("Reply is 5.0, report −234.0, like 0.66, video open 0.02."), []);
+  assert.deepEqual(gates.numbers("Reply is 5.0, report −234.0, like 0.708, dwell time 0.0075."), []);
 });
 
 test("numbers gate skips fenced code in Markdown but still checks the prose around it", () => {

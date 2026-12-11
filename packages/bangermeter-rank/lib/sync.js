@@ -25,6 +25,7 @@ const CRITICAL = new Set([
   "rust_home_mixer_vqv_weight", "rust_home_mixer_dwell_weight"
 ]);
 
+const CAROUSEL_SWITCH = "rust_home_mixer_enable_video_carousel";
 const PARAM_RE = /param!\(\s*(\w+)\s*,\s*([\w:<>]+)\s*,\s*"([^"]+)"\s*,\s*([\s\S]*?)\s*,?\s*\)\s*;/g;
 
 // Remove // and /* */ comments but leave string literals alone, so a
@@ -39,7 +40,8 @@ function parse(src) {
   const duplicates = [];
   for (const m of stripComments(src).matchAll(PARAM_RE)) {
     const raw = m[4].trim().replace(/_/g, "");
-    const v = Number(raw);
+    const v = m[3] === CAROUSEL_SWITCH && /^(true|false)$/.test(raw)
+      ? Number(raw === "true") : Number(raw);
     if (raw === "" || !isFinite(v)) continue;
     if (m[3] in params) duplicates.push(m[3]);
     params[m[3]] = v;
@@ -66,10 +68,14 @@ function filesFor(h) {
 function expected() {
   const out = {};
   // `path` is where weights.js holds the value, so --write can find it.
-  const put = (param, value, what, files, path) => { out[param] = { value, what, files, path }; };
+  const put = (param, value, what, files, path, reviewOnly = false) => {
+    out[param] = { value, what, files, path, reviewOnly };
+  };
   for (const [name, h] of Object.entries(C.heads)) put(h.param, h.weight, "head " + name, filesFor(h), ["heads", name, "weight"]);
   // Video-carousel weights: published in param.rs only, not ranking heads.
-  for (const [name, w] of Object.entries(C.carouselWeights || {})) put(w.param, w.weight, "carousel " + name, filesFor(w), ["carouselWeights", name, "weight"]);
+  for (const [name, w] of Object.entries(C.carouselWeights || {})) put(w.param, w.weight, "carousel " + name, filesFor(w), ["carouselWeights", name, "weight"], true);
+  for (const [name, w] of Object.entries(C.referenceWeights || {})) put(w.param, w.weight, "reference " + name, filesFor(w), ["referenceWeights", name, "weight"], true);
+  put(CAROUSEL_SWITCH, C.carouselEnabled, "carousel enable switch", PARAM, ["carouselEnabled"], true);
   const r = C.rescorers;
   put(r.outOfNetwork.param, r.outOfNetwork.factor, "rescorer outOfNetwork", VM, ["rescorers", "outOfNetwork", "factor"]);
   put(r.topicOutOfNetwork.param, r.topicOutOfNetwork.factor, "rescorer topicOutOfNetwork", VM, ["rescorers", "topicOutOfNetwork", "factor"]);
@@ -114,7 +120,7 @@ function check(files) {
   const lagging = [];
   let headsChecked = 0;
   for (const [param, e] of Object.entries(exp)) {
-    if (isHeadParam(param) && e.files === BOTH) headsChecked++;
+    if (e.path[0] === "heads" && e.files === BOTH) headsChecked++;
     const seen = [];
     for (const key of SOURCE_KEYS) {
       const p = parsed[key];

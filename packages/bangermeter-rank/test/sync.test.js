@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const { sync } = require("..");
+const { sync, config } = require("..");
 
 const fx = f => fs.readFileSync(path.join(__dirname, "fixtures", f), "utf8");
 const paramRs = fx("param.rs");
@@ -11,8 +11,8 @@ const vmParams = fx("vm-params.rs");
 
 test("parse reads the last-sync stamp and numeric defaults (including 10_000 literals)", () => {
   const p = sync.parse(paramRs);
-  assert.equal(p.lastSync, "2026-11-02T16:00:39Z");
-  assert.equal(p.params.rust_home_mixer_favorite_weight, 0.66);
+  assert.equal(p.lastSync, "2026-12-10T16:00:53Z");
+  assert.equal(p.params.rust_home_mixer_favorite_weight, 0.708);
   assert.equal(p.params.rust_home_mixer_report_weight, -234.0);
   assert.equal(p.params.rust_home_mixer_min_video_duration_ms, 10000);
 });
@@ -20,29 +20,32 @@ test("parse reads the last-sync stamp and numeric defaults (including 10_000 lit
 test("acceptance: pinned fixtures match the repo", () => {
   const r = sync.check({ paramRs, vmParams });
   assert.equal(r.ok, true, JSON.stringify(r.problems, null, 1));
-  // 26 heads are declared in both files. The other five are published in only one.
+  // Shared scored heads; VM-only heads and reference weights are separate.
   assert.equal(r.headsChecked, 26);
-  assert.equal(r.live.rust_home_mixer_favorite_weight, 0.66);
-  assert.equal(r.live.rust_home_mixer_video_open_weight, 0.02);
+  assert.equal(r.live.rust_home_mixer_favorite_weight, 0.708);
+  assert.equal(r.live.rust_home_mixer_video_open_weight, 0);
   assert.equal(r.live.rust_home_mixer_post_unexplored_weight, 0.015);
-  assert.equal(r.live.rust_home_mixer_cont_dwell_time_weight, 0.006);
-  assert.equal(r.live.rust_home_mixer_not_interested_weight, -52.272);
+  assert.equal(r.live.rust_home_mixer_cont_dwell_time_weight, 0.0075);
+  assert.equal(r.live.rust_home_mixer_not_interested_weight, -55.72);
   assert.equal(r.live.rust_home_mixer_vqv_weight, 0.0);
   assert.equal(r.live.rust_home_mixer_dwell_weight, 0.05);
-  assert.equal(r.live.rust_home_mixer_click_weight, 0.3);
-  assert.equal(r.live.rust_home_mixer_cont_click_dwell_time_weight, 0.4);
-  assert.equal(r.lastSync, "2026-11-02T16:00:39Z");
+  assert.equal(r.live.rust_home_mixer_click_weight, 0.274);
+  assert.equal(r.live.rust_home_mixer_cont_click_dwell_time_weight, 0.385);
+  assert.equal(r.lastSync, "2026-12-10T16:00:53Z");
   assert.equal(r.stampMatchesPin, true);
 });
 
 test("drift on a critical head fails loudly and names it critical", () => {
-  const tweak = s => s.replace('"rust_home_mixer_favorite_weight", 0.66', '"rust_home_mixer_favorite_weight", 0.6');
-  const r = sync.check({ paramRs: tweak(paramRs), vmParams: tweak(vmParams) });
+  const old = config.heads.favorite.weight, next = +(old + 0.125).toFixed(10);
+  const tweak = s => s.replace(/("rust_home_mixer_favorite_weight",\s*)[-\d.]+/, (_, prefix) => prefix + next);
+  const changed = tweak(paramRs);
+  assert.notEqual(changed, paramRs, "fixture must actually change");
+  const r = sync.check({ paramRs: changed, vmParams: tweak(vmParams) });
   assert.equal(r.ok, false);
   const p = r.problems.find(x => x.param === "rust_home_mixer_favorite_weight" && x.kind === "value");
   assert.equal(p.critical, true);
-  assert.equal(p.repo, 0.66);
-  assert.equal(p.live, 0.6);
+  assert.equal(p.repo, old);
+  assert.equal(p.live, next);
 });
 
 test("OON factor drift is caught (it lives in vm-ranker/params.rs)", () => {
@@ -72,10 +75,10 @@ test("param.rs wins when the files disagree: vm-ranker lagging is a note, not dr
 });
 
 test("an advanced stamp with unchanged values passes but is reported", () => {
-  const r = sync.check({ paramRs: paramRs.replace("2026-11-02T16:00:39Z", "2026-11-03T00:00:00Z"), vmParams });
+  const r = sync.check({ paramRs: paramRs.replace("2026-12-10T16:00:53Z", "2026-12-11T00:00:00Z"), vmParams });
   assert.equal(r.ok, true, JSON.stringify(r.problems, null, 1));
   assert.equal(r.stampMatchesPin, false);
-  assert.equal(r.lastSync, "2026-11-03T00:00:00Z");
+  assert.equal(r.lastSync, "2026-12-11T00:00:00Z");
 });
 
 test("a head X publishes in only one file is required there and not in the other", () => {
@@ -118,12 +121,12 @@ test("a truncated file fails", () => {
 });
 
 test("commented-out param! lines are not live values", () => {
-  const commentOut = s => s.replace(/param!\(FavoriteWeight[^;]*;/, m => "// " + m);
+  const commentOut = s => s.replace(/param!\(\s*FavoriteWeight[^;]*;/, m => m.replace(/^/gm, "// "));
   const r1 = sync.check({ paramRs: commentOut(paramRs), vmParams: commentOut(vmParams) });
   assert.equal(r1.ok, false);
   assert.ok(r1.problems.some(p => p.kind === "removed" && p.param === "rust_home_mixer_favorite_weight"));
 
-  const changed = s => s.replace(/param!\(FavoriteWeight[^;]*;/,
+  const changed = s => s.replace(/param!\(\s*FavoriteWeight[^;]*;/,
     'param!(FavoriteWeight, f64, "rust_home_mixer_favorite_weight", 0.9);\n// was: param!(FavoriteWeight, f64, "rust_home_mixer_favorite_weight", 0.5);');
   const r2 = sync.check({ paramRs: changed(paramRs), vmParams: changed(vmParams) });
   assert.equal(r2.ok, false);

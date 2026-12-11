@@ -42,22 +42,22 @@
 
     // ================================================================
     // WEIGHT LAYER — verbatim against xai-org/x-algorithm
-    // home-mixer/params/param.rs (sync 2026-11-02T16:00:39Z)
+    // home-mixer/params/param.rs (sync 2026-12-10T16:00:53Z)
     // Every value below was transcribed from the published file. If any
     // of these fail, the tool is lying about X's algorithm.
     // ================================================================
     section("Weight layer — published values (param.rs, or vm-ranker/params.rs for vm-only heads)");
 
     var PARAM_RS = {
-      favorite: 0.66, reply: 5.0, retweet: 1.0, photo_expand: 0.05, video_open: 0.02,
-      click: 0.3, open_link: 0.2, profile_click: 0.0, profile_visit_secs: 0.0,
-      vqv: 0.0, share: 2.0,
+      favorite: 0.708, reply: 5.0, retweet: 1.0, photo_expand: 0.05, video_open: 0.0,
+      click: 0.274, open_link: 0.2, profile_click: 0.0, profile_visit_secs: 0.01,
+      vqv: 0.0, share: 2.118,
       share_via_dm: 5.0, share_via_copy_link: 20.0, dwell: 0.05, quote: 5.0,
       quoted_click: 0.05, quoted_vqv: 0.0, follow_author: 4.0, post_unexplored: 0.015,
       post_video: 0.0,
-      cont_dwell_time: 0.006, cont_click_dwell_time: 0.4,
-      video_continuation: 0.0, user_video_continuation: 0.0,
-      not_interested: -52.272, block_author: -31.2, mute_author: -58.8,
+      cont_dwell_time: 0.0075, cont_click_dwell_time: 0.385,
+      video_continuation: 0.005, user_video_continuation: 0.0,
+      not_interested: -55.72, block_author: -31.2, mute_author: -58.8,
       report: -234.0, not_dwelled: -0.02
     };
     Object.keys(PARAM_RS).forEach(function (k) {
@@ -91,7 +91,7 @@
     check("retired head cont_active_secs_5m_residual_norm is gone",
       H.cont_active_secs_5m_residual_norm === undefined);
     check("param.rs last-sync stamp is pinned for score cards",
-      C.paramRsLastSync === "2026-11-02T16:00:39Z", C.paramRsLastSync);
+      C.paramRsLastSync === "2026-12-10T16:00:53Z", C.paramRsLastSync);
 
     // ── Facts X published on Aug 14 2026 ──────────────────────────────
     // The weights themselves did not move; these are the clarifications
@@ -351,12 +351,12 @@
     // ranking_scorer.rs:105-128. cont_* terms and the bidirectional boost are
     // deliberately NOT in positive_sum.
     section("Weight sums (xai-value-model/weights.rs)");
-    check("positive_sum = 43.345", approx(C.weightSums.positive, 43.345, 1e-9), C.weightSums.positive);
-    check("negative_sum = 376.292", approx(C.weightSums.negative, 376.292, 1e-9), C.weightSums.negative);
-    check("total_sum = 419.637", approx(C.weightSums.total, 419.637, 1e-9), C.weightSums.total);
+    check("positive_sum = 43.465", approx(C.weightSums.positive, 43.465, 1e-9), C.weightSums.positive);
+    check("negative_sum = 379.74", approx(C.weightSums.negative, 379.74, 1e-9), C.weightSums.negative);
+    check("total_sum = 423.205", approx(C.weightSums.total, 423.205, 1e-9), C.weightSums.total);
     check("cont_dwell_time excluded from positive_sum",
       C.weightSums.positiveMembers.indexOf("cont_dwell_time") === -1);
-    check("cont_click_dwell_time excluded from positive_sum, though now weighted 0.4",
+    check("cont_click_dwell_time excluded from positive_sum",
       C.weightSums.positiveMembers.indexOf("cont_click_dwell_time") === -1);
     check("post_video (react_with_video until Oct 30) is in positive_sum; continuation and profile-visit heads are not",
       C.weightSums.positiveMembers.indexOf("post_video") !== -1 &&
@@ -374,8 +374,9 @@
     // the final score with xai-value-model. Same math at published defaults.
     check("scorer source points at the live value model, not the deleted file",
       /xai-value-model\/scoring\.rs$/.test(C.scorerSourceUrl), C.scorerSourceUrl);
-    check("weights source points at the file the live scorer reads",
-      /vm-ranker\/params\.rs$/.test(C.weightsSourceUrl), C.weightsSourceUrl);
+    check("both coefficient sources are pinned to the same upstream commit",
+      /blob\/[a-f0-9]{40}\/home-mixer\/params\/param\.rs$/.test(C.weightsSourceUrl) &&
+      C.vmWeightsSourceUrl === C.weightsSourceUrl.replace("home-mixer/params/param.rs", "vm-ranker/params.rs"), C.weightsSourceUrl);
     check("new-user OON factor cites its published param, not the deleted config.rs const",
       C.rescorers.newUserOutOfNetwork.param === "rust_home_mixer_new_user_oon_weight_factor" &&
       C.rescorers.newUserOutOfNetwork.provenance === "2026-published" &&
@@ -578,10 +579,8 @@
       isThreadStarter: true }, {});
     check("a thread starter raises click dwell along with clicks",
       contribCD(threadCD) > contribCD(plainCD), contribCD(threadCD) + " vs " + contribCD(plainCD));
-    check("snapshot records the three Sept 29 weight moves",
-      /click 0\.4→0\.3/.test(C.weightsSnapshot) &&
-      /cont_click_dwell_time 0\.0→0\.4/.test(C.weightsSnapshot) &&
-      /not_interested −43\.2→−47\.52/.test(C.weightsSnapshot), C.weightsSnapshot);
+    check("snapshot states the scope of the published figures",
+      /0045f53/.test(C.weightsSnapshot) && /reference only/.test(C.weightsSnapshot), C.weightsSnapshot);
 
     // ================================================================
     // Binary dwell — live at 0.05 since Aug 25 2026. Estimated as the
@@ -722,15 +721,25 @@
     var tags = E.contentScore({ text: "Great day! #sun #fun #beach #vibes", hasVideo: false, hasImage: false, hasExternalLink: false, hashtagCount: 4, isReply: false }, {});
     check("3+ hashtags < plain", tags.score < plain.score, tags.score + " vs " + plain.score);
 
-    // FLATTENING GUARD (v0.7.1 class of regression): adding heads must not
-    // compress every post toward one number. A strong post and a weak post
-    // have to stay far apart. Floors were 65 and 25 on the Sept 29 table;
-    // X's October param.rs reweights (Oct 12-13 syncs: like 0.5→0.66, dwell
-    // 0.004→0.006, not-interested −47.52→−52.272) landed this pair at 64 and 21.
+    // Dec. 11 release replay: isolating the published dwell reweight on the
+    // previous config moved this display pair from 64/43 to 63/44. Raw
+    // values rose; the neutral normalization baseline also rose.
     var strong = E.contentScore({ text: "I spent six months rebuilding our deploy pipeline from scratch. Here is every mistake I made, what it cost, and what I would do differently — starting with the one that took down prod for four hours. What would you have done?", hasVideo: false, hasImage: true, hasExternalLink: false, hashtagCount: 0, isReply: false, isThreadStarter: true }, {});
-    check("strong post clears 64", strong.score >= 64, strong.score);
-    check("strong - bait spread >= 21 points", strong.score - bait.score >= 21,
-      strong.score + " - " + bait.score + " = " + (strong.score - bait.score));
+    check("December pinned example scores (strong / bait)", strong.score === 63 && bait.score === 44,
+      strong.score + " / " + bait.score);
+    check("strong post remains separated from bait", strong.score - bait.score >= 19,
+      strong.score + " - " + bait.score);
+    var detailed = E.contentScore({ text: "I tested two ways to diagnose a slow checkout. The logs pointed at a blocking script, and moving it off the critical path fixed the slowest cases. What else would you check first?", isThreadStarter: true }, {});
+    var photo = E.contentScore({ text: "Here is what changed when I rebuilt this quilt layout from the center outward. The first layout pulled at the edges, so I tried rotating the blocks before making a second sample. Which version reads more clearly?", hasImage: true }, {});
+    var denseBait = E.contentScore({ text: "LIKE IF YOU AGREE! FOLLOW ME FOR MORE! #viral #trending #follow", hashtagCount: 3 }, {});
+    check("separation survives a second long-form fixture", detailed.score > bait.score && detailed.score > denseBait.score,
+      detailed.score + " vs " + bait.score + " and " + denseBait.score);
+    check("separation survives an image fixture", photo.score > bait.score && photo.score > denseBait.score,
+      photo.score + " vs " + bait.score + " and " + denseBait.score);
+    var referenceOnly = ["video_continuation", "profile_visit_secs"].concat(Object.keys(C.carouselWeights), Object.keys(C.referenceWeights));
+    var video = E.contentScore({ text: "Here is the full video with an explanation of what changed in the demo.", hasVideo: true, videoDuration: 35 }, {});
+    check("reference or carousel terms do not enter content score", video.contributions.every(c => !referenceOnly.includes(c.head)));
+    check("the direct video-open contribution is zero", video.contributions.every(c => c.head !== "video_open"));
 
     // v0.7.1 REGRESSION: the exact user-reported case.
     var userCase = E.engagementScore({ counts: { likes: 0, retweets: 0, replies: 0, views: 58 }, isVerified: true, hasVideo: true }, {});

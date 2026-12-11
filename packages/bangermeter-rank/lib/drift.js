@@ -13,7 +13,7 @@ const upstream = require("./upstream");
 const FATAL = new Set(["unparseable", "duplicate", "nostamp"]);
 const PATH_RE = /^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]*)+$/;
 const GH_BLOB = /^https:\/\/github\.com\/xai-org\/x-algorithm\/blob\/[^/]+\/(.+)$/;
-const SEVERITY_ORDER = { "score-moving": 0, inert: 1 };
+const SEVERITY_ORDER = { "score-moving": 0, reference: 1, inert: 2 };
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0); // locale-independent
 
 function labelFor(e, config) {
@@ -39,12 +39,17 @@ function classify(result, exp, config) {
     const e = exp[param];
     const of = k => ps.filter(p => p.kind === k);
     const base = { param, what: e ? e.what : "new head", label: labelFor(e, config), message: ps.map(p => p.message).join("; ") };
+    const reference = (e && e.reviewOnly) || param.startsWith("rust_home_mixer_video_carousel_");
+    const impact = values => reference ? "reference" : severity(values);
     if (of("added").length) {
       const live = {};
       for (const p of of("added")) live[p.file] = p.live;
-      out.needsYou.push(Object.assign(base, { kind: "added", repo: null, live, severity: severity(Object.values(live)) }));
+      out.needsYou.push(Object.assign(base, { kind: "added", repo: null, live, severity: impact(Object.values(live)) }));
     } else if (of("removed").length) {
-      out.needsYou.push(Object.assign(base, { kind: "removed", repo: e.value, live: {}, missingFrom: of("removed").map(p => p.file), severity: severity([e.value]) }));
+      out.needsYou.push(Object.assign(base, { kind: "removed", repo: e.value, live: {}, missingFrom: of("removed").map(p => p.file), severity: impact([e.value]) }));
+    } else if (reference) {
+      const v = of("value")[0];
+      out.needsYou.push(Object.assign(base, { kind: "reference-change", repo: e.value, live: { [v.file]: v.live }, severity: "reference" }));
     } else {
       // check() reports a value against param.rs where it declares one, so a
       // lagging vm-ranker never blocks auto: the param.rs value is applied.
@@ -82,7 +87,7 @@ function citedPaths(config, defaultBaseline) {
       if (!out.get(key).facts.includes(fact)) out.get(key).facts.push(fact);
     }
   };
-  for (const k of ["weightsSourceUrl", "scorerSourceUrl"]) {
+  for (const k of ["weightsSourceUrl", "vmWeightsSourceUrl", "scorerSourceUrl"]) {
     const m = GH_BLOB.exec(config[k] || "");
     if (m) add(k, [{ path: m[1], sha: null }], null);
   }

@@ -830,9 +830,15 @@
           { k: BANGERMETER_CONFIG.engagementShrinkage.pseudoViews.toLocaleString(), raw: result.engagement.raw.toFixed(4) })));
       contributionList(d2, result.engagement.contributions);
       d2.appendChild(el("div", "bangermeter-fineprint",
-        t("Scored from the three heads a browser can see: likes ({like}), replies ({reply}), reposts ({repost}). The other {others} heads — shares (2.0 / 5.0 / 20.0), follows (4.0), clicks, dwell time and the negatives (−0.02 to −234.0) — need Phoenix's predictions, not counts.",
+        t("Scored from the three heads a browser can see: likes ({like}), replies ({reply}), reposts ({repost}). The other {others} heads — shares ({share} / {dm} / {copy}), follows ({follow}), clicks, dwell time and the negatives ({low} to {high}) — need Phoenix's predictions, not counts.",
           { like: BANGERMETER_CONFIG.heads.favorite.weight, reply: result.engagement.replyWeight,
             repost: BANGERMETER_CONFIG.heads.retweet.weight,
+            share: BANGERMETER_CONFIG.heads.share.weight,
+            dm: BANGERMETER_CONFIG.heads.share_via_dm.weight,
+            copy: BANGERMETER_CONFIG.heads.share_via_copy_link.weight,
+            follow: BANGERMETER_CONFIG.heads.follow_author.weight,
+            low: String(BANGERMETER_CONFIG.heads.not_dwelled.weight).replace("-", "−"),
+            high: String(BANGERMETER_CONFIG.heads.report.weight).replace("-", "−"),
             others: Object.keys(BANGERMETER_CONFIG.heads).length - 3 })));
       sec2.appendChild(d2);
     } else {

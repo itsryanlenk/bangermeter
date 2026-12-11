@@ -25,6 +25,7 @@ test("every synced param has exactly one write site in the real weights.js and f
   const root = makeRoot();
   try {
     for (const [param, e] of Object.entries(exp)) {
+      if (e.reviewOnly) continue;
       const r = write.applyAuto({ root: root.dir, report: report([finding(param, e.value)]) });
       assert.deepEqual(r.changed, [], param + " rewrote its own value");
     }

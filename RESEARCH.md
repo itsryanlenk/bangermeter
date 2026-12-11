@@ -19,6 +19,17 @@
 > values. "Block −120 / mute −100" is really −31.2 / −58.8. "Reply = 27× a like" is really
 > 10×. "Bookmark 20×" describes a head that does not exist.
 
+## December 2026 coefficient receipt
+
+The December 10 Home Mixer config stamp (`2026-12-10T16:00:53Z`, published December 11)
+is pinned to [X revision 0045f53](https://github.com/xai-org/x-algorithm/tree/0045f531483f4797cfba9f326aa1faec5931761d).
+The seven shared updates are like, share, click, video open, continuous dwell,
+click dwell, and Not interested. The remote VM Ranker additionally publishes
+nonzero continuation and visit-time coefficients; the local fallback zeros both.
+Bangermeter exposes both as references without predicting their inputs. A
+disabled carousel and zero carousel model multiplier gate its separate terms.
+This receipt does not establish serving overrides or individual rankings.
+
 ## Update — September 30, 2026: what For You does with "Visibility limited" posts
 
 Through v0.10.2 the breakdown panel answered X's "Visibility limited" notice with "reach

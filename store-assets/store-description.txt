@@ -78,10 +78,16 @@ Everything runs locally in your browser. The source is public and reviewable.
 
 OPEN SOURCE
 
-MIT licensed, with the full research record and 429 automated tests that check every published weight against X's source individually.
+MIT licensed, with the full research record and 433 automated engine checks, with separate tests against pinned upstream source fixtures.
 
 github.com/itsryanlenk/bangermeter
 
+
+WHAT'S NEW IN 0.11.1
+
+• Updated the scoring coefficients to X's December 10 public snapshot. The breakdown distinguishes the published weights from the signals Bangermeter can actually estimate.
+• Video continuation and profile visit time are shown for reference only. Carousel weights stay outside the regular score.
+• Updated the score examples and the checks that catch changes in X's published defaults. No new permissions.
 
 WHAT'S NEW IN 0.11.0
 

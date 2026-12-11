@@ -1,10 +1,12 @@
-// Pinned to the param.rs values for the five heads live vm-ranker/params.rs
-// has not caught up (favorite 0.5, video_open 0.07, post_unexplored 0.02,
-// cont_dwell_time 0.004, not_interested -47.52). The unit check needs the two
-// fixtures to agree. A live fetch still fails on that disagreement.
+// Parameter excerpt from xai-org/x-algorithm at 0045f531483f4797cfba9f326aa1faec5931761d.
 use xai_feature_switches::param;
 
-param!(FavoriteWeight, f64, "rust_home_mixer_favorite_weight", 0.66);
+param!(
+    FavoriteWeight,
+    f64,
+    "rust_home_mixer_favorite_weight",
+    0.708
+);
 param!(ReplyWeight, f64, "rust_home_mixer_reply_weight", 5.0);
 param!(RetweetWeight, f64, "rust_home_mixer_retweet_weight", 1.0);
 param!(
@@ -17,9 +19,9 @@ param!(
     VideoOpenWeight,
     f64,
     "rust_home_mixer_video_open_weight",
-    0.02
+    0.0
 );
-param!(ClickWeight, f64, "rust_home_mixer_click_weight", 0.3);
+param!(ClickWeight, f64, "rust_home_mixer_click_weight", 0.274);
 param!(OpenLinkWeight, f64, "rust_home_mixer_open_link_weight", 0.2);
 param!(
     ProfileClickWeight,
@@ -28,7 +30,7 @@ param!(
     0.0
 );
 param!(VqvWeight, f64, "rust_home_mixer_vqv_weight", 0.0);
-param!(ShareWeight, f64, "rust_home_mixer_share_weight", 2.0);
+param!(ShareWeight, f64, "rust_home_mixer_share_weight", 2.118);
 param!(
     ShareViaDmWeight,
     f64,
@@ -59,19 +61,19 @@ param!(
     ContDwellTimeWeight,
     f64,
     "rust_home_mixer_cont_dwell_time_weight",
-    0.006
+    0.0075
 );
 param!(
     ContClickDwellTimeWeight,
     f64,
     "rust_home_mixer_cont_click_dwell_time_weight",
-    0.4
+    0.385
 );
 param!(
     VideoContinuationWeight,
     f64,
     "rust_home_mixer_video_continuation_weight",
-    0.0
+    0.005
 );
 param!(
     UserVideoContinuationWeight,
@@ -83,7 +85,7 @@ param!(
     ProfileVisitSecsWeight,
     f64,
     "rust_home_mixer_profile_visit_secs_weight",
-    0.0
+    0.01
 );
 param!(
     FollowAuthorWeight,
@@ -104,10 +106,22 @@ param!(
     0.0
 );
 param!(
+    GrokAnalyzeWeight,
+    f64,
+    "rust_home_mixer_grok_analyze_weight",
+    0.0
+);
+param!(
+    CompletionWeight,
+    f64,
+    "rust_home_mixer_completion_weight",
+    0.0
+);
+param!(
     NotInterestedWeight,
     f64,
     "rust_home_mixer_not_interested_weight",
-    -52.272
+    -55.72
 );
 param!(
     BlockAuthorWeight,
@@ -175,4 +189,10 @@ param!(
     f64,
     "rust_home_mixer_new_user_oon_weight_factor",
     0.00001
+);
+param!(
+    CriticWeight,
+    f64,
+    "rust_home_mixer_vm_ranker_critic_weight",
+    0.0
 );

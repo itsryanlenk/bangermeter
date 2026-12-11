@@ -97,7 +97,7 @@ test("the real weights.js cites the files the last catch-up had to re-check", ()
 });
 
 const cfg = Object.assign({}, C, {
-  weightsSourceUrl: undefined, scorerSourceUrl: undefined,
+  weightsSourceUrl: undefined, vmWeightsSourceUrl: undefined, scorerSourceUrl: undefined,
   sourcedFacts: { dwellMark: { source: "phoenix/reference/world.py" } }
 });
 
@@ -177,4 +177,29 @@ test("buildReport: a moved file cited from the pinned sync holds the stamp, so a
     assert.equal(rep.stampBump, false);
     assert.equal(rep.stampHold, "unverified-citations");
   } finally { r.cleanup(); }
+});
+
+test("carousel activation and reference changes are review-only, never auto-applied", () => {
+  const sw = "rust_home_mixer_enable_video_carousel";
+  const k = "rust_home_mixer_video_carousel_value_model_dwell_time_weight";
+  const enabled = paramRs.replace(/("rust_home_mixer_enable_video_carousel",\s*)false/, (_, prefix) => prefix + "true");
+  assert.notEqual(enabled, paramRs);
+  const changed = setValue(enabled, k, "0.06");
+  const report = cls({ paramRs: changed, vmParams });
+  assert.deepEqual(report.auto, []);
+  for (const [param, value] of [[sw, 1], [k, 0.06]]) {
+    const item = report.needsYou.find(f => f.param === param);
+    assert.equal(item.kind, "reference-change");
+    assert.equal(item.severity, "reference");
+    assert.equal(item.live.paramRs, value);
+  }
+  assert.equal(C.carouselEnabled, 0);
+  assert.ok(!Object.values(C.heads).some(h => h.param === k));
+});
+
+test("a newly published carousel coefficient remains a separate-path finding", () => {
+  const src = paramRs + '\nparam!(TestCarouselWeight, f64, "rust_home_mixer_video_carousel_test_only_weight", 0.99);\n';
+  const item = cls({ paramRs: src, vmParams }).needsYou[0];
+  assert.equal(item.severity, "reference");
+  assert.equal(item.kind, "added");
 });

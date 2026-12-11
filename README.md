@@ -102,22 +102,14 @@ what the published weights actually say.
   port of X's value model (`xai-value-model/scoring.rs`, which replaced `ranking_scorer.rs`
   when X moved scoring into its vm-ranker service on Sept 24, 2026 — same math at published defaults), not an
   approximation of it.
-- **Weights:** the published production set, following param.rs (stamp
-  2026-10-28T16:00:35Z). Likes **0.66** · replies 5.0 (**20.0** on an
-  original post from a mutual follow) · reposts 1.0 · quotes 5.0 · shares 2.0 · DM shares
-  5.0 · **copy-link shares 20.0** · follow-author 4.0 · **post clicks 0.3** · **click dwell 0.4** · link opens 0.2 ·
-  photo expand / quoted click 0.05 · **video open 0.02** · **binary dwell 0.05** · dwell
-  time **0.006** per second · post unexplored **0.015** · not-dwelled −0.02 · **not-interested −52.272** · block −31.2 · mute
-  −58.8 · report −234.0. Profile clicks, **video-quality-view**, quoted-vqv, react-with-video,
-  and the continuation and profile-visit heads ship at **0.0**.
-- **Five weights moved in param.rs between X's Oct 6 and Oct 13, 2026 syncs.** Post
-  unexplored went 0.02 → **0.015** (Oct 6 sync, published Oct 7). Video open went 0.07 →
-  **0.02**, dwell time 0.004 → **0.006** per second, and Likes 0.5 → 0.6 (Oct 12 sync,
-  published Oct 13). Likes then went 0.6 → **0.66** and not-interested −47.52 →
-  **−52.272**, another exact 10% (Oct 13 sync, published Oct 14). vm-ranker/params.rs still has the previous five numbers. The daily sync check
-  treats that disagreement as drift and was not changed to ignore it. Four heads were
-  added, all at 0. Two video-carousel weights also appeared in param.rs (1.0 and 0); they
-  are not ranking heads, and the carousel is off by default.
+- **Weights:** pinned to X’s [December config snapshot](https://github.com/xai-org/x-algorithm/tree/0045f531483f4797cfba9f326aa1faec5931761d)
+  (Home Mixer stamp `2026-12-10T16:00:53Z`). Likes **0.708**, shares **2.118**, post clicks **0.274**,
+  direct video opens **0.0**, continuous dwell **0.0075** per second, click-and-stay **0.385**,
+  and Not interested **−55.72**. These are coefficients on X’s predictions, not values per observed action.
+  The published VM Ranker weights for video continuation **0.005** and profile visit time **0.01**
+  are reference only: the fallback uses zero for both, and the browser cannot estimate their inputs.
+  Carousel coefficients are tracked separately and do not enter Bangermeter's regular score.
+  Individual live settings and candidate-set effects are outside the score.
 - **Three more weights moved**, published 29 September 2026 from X's 28 September sync.
   Post clicks went 0.4 → **0.3**, click dwell went 0.0 → **0.4**, and not-interested went
   −43.2 → **−47.52** — the first negative weight X has touched since publishing the table.
@@ -232,7 +224,7 @@ what the published weights actually say.
 | `extension/content.js` | Badges, breakdown panel, compose meter |
 | `extension/background.js` | Service worker. One listener: open the quick start on first install, never on update |
 | `extension/welcome.html` | The quick start itself — self-contained, loads nothing over the network |
-| `extension/test.html` | Engine self-test — open in any browser (429 assertions) |
+| `extension/test.html` | Engine self-test — open in any browser (433 assertions) |
 | `extension/fixture.html` | X-DOM fixture harness for the content script |
 | `extension/fixture-thread.html` | Reply-detection harness — asserts the conversation, `with_replies` and home-timeline surfaces separately, because X marks a reply differently on each. Needs `serve-fixtures.js` (it reads `location.pathname`) |
 | `extension/serve-fixtures.js` | Tiny static server for the harnesses, including the x.com-shaped paths the reply-detection cases need |
@@ -250,16 +242,10 @@ happened when those numbers were hardcoded.
 
 ## Verification status
 
-- Engine math: **429/429 self-tests pass** (`test.html`). Every published
-  weight and its feature-switch parameter name is asserted individually against
-  `param.rs`, or `vm-ranker/params.rs` for the three heads only it publishes, so a silent transcription error fails the suite rather than shipping.
-  param.rs moved five heads between the Oct 6 and Oct 13, 2026 syncs (published
-  Oct 7–14), and vm-ranker/params.rs did not, so the two upstream files disagree on
-  those five at the 2026-10-16T16:00:32Z sync; `weights.js` follows param.rs. Four heads were added
-  (29 in the roster), plus two video-carousel weights that are not heads. X deleted a 26th head,
-  `cont_active_secs_5m_residual_norm` (weighted 0.0), in its Sept 23 sync, published
-  Sept 24.
-  `packages/bangermeter-rank` runs `sync` daily in CI to catch the next change.
+- Engine math: **433/433 self-tests pass** (`test.html`). The weight contract is checked
+  against the pinned Home Mixer and VM Ranker sources. The daily sync also checks the
+  unscored reference catalog and alerts on separate paths without auto-applying them.
+  Use the date and source links on a score receipt to identify the coefficients used.
 - Locale strings (reply markers and count words for 16 locales) are transcribed from X's
   own production i18n bundles (`abs.twimg.com/responsive-web/client-web/i18n/*`), fetched
   Aug 25, 2026 and cross-checked against Wayback captures of the same bundles. Locales

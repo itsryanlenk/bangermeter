@@ -292,6 +292,7 @@ BANGERMETER_I18N.resolvePageLanguage(function () {
     // "zeroed by X" and "we can't score it" are different facts and must not look
     // the same: the first is X's decision, the second is our limitation.
     if (heads[name].weight === 0) return { text: t("zeroed by X"), cls: "zero" };
+    if (heads[name].referenceOnly) return { text: t("reference only"), cls: "est" };
     if (OBSERVED.indexOf(name) !== -1) return { text: t("from counts"), cls: "obs" };
     if (ESTIMATED.indexOf(name) !== -1) return { text: t("estimated"), cls: "est" };
     return { text: t("viewer-specific"), cls: "est" };
