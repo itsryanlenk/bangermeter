@@ -1,7 +1,7 @@
 // mirrored from config feature-switch defaults; last sync 2026-11-02T16:00:39Z
 use xai_feature_switches::param;
 
-param!(FavoriteWeight, f64, "rust_home_mixer_favorite_weight", 0.66);
+param!(FavoriteWeight, f64, "rust_home_mixer_favorite_weight", 0.708);
 param!(ReplyWeight, f64, "rust_home_mixer_reply_weight", 5.0);
 param!(
     BidirectionalFollowReplyWeightBoost,
@@ -26,9 +26,9 @@ param!(
     VideoOpenWeight,
     f64,
     "rust_home_mixer_video_open_weight",
-    0.02
+    0.0
 );
-param!(ClickWeight, f64, "rust_home_mixer_click_weight", 0.3);
+param!(ClickWeight, f64, "rust_home_mixer_click_weight", 0.274);
 param!(OpenLinkWeight, f64, "rust_home_mixer_open_link_weight", 0.2);
 param!(
     ProfileClickWeight,
@@ -37,7 +37,7 @@ param!(
     0.0
 );
 param!(VqvWeight, f64, "rust_home_mixer_vqv_weight", 0.0);
-param!(ShareWeight, f64, "rust_home_mixer_share_weight", 2.0);
+param!(ShareWeight, f64, "rust_home_mixer_share_weight", 2.118);
 param!(
     ShareViaDmWeight,
     f64,
@@ -86,19 +86,19 @@ param!(
     ContDwellTimeWeight,
     f64,
     "rust_home_mixer_cont_dwell_time_weight",
-    0.006
+    0.0075
 );
 param!(
     ContClickDwellTimeWeight,
     f64,
     "rust_home_mixer_cont_click_dwell_time_weight",
-    0.4
+    0.385
 );
 param!(
     NotInterestedWeight,
     f64,
     "rust_home_mixer_not_interested_weight",
-    -52.272
+    -55.72
 );
 param!(
     BlockAuthorWeight,

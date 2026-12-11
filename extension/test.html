@@ -49,15 +49,15 @@
     section("Weight layer — published values (param.rs, or vm-ranker/params.rs for vm-only heads)");
 
     var PARAM_RS = {
-      favorite: 0.66, reply: 5.0, retweet: 1.0, photo_expand: 0.05, video_open: 0.02,
-      click: 0.3, open_link: 0.2, profile_click: 0.0, profile_visit_secs: 0.0,
-      vqv: 0.0, share: 2.0,
+      favorite: 0.708, reply: 5.0, retweet: 1.0, photo_expand: 0.05, video_open: 0.0,
+      click: 0.274, open_link: 0.2, profile_click: 0.0, profile_visit_secs: 0.01,
+      vqv: 0.0, share: 2.118,
       share_via_dm: 5.0, share_via_copy_link: 20.0, dwell: 0.05, quote: 5.0,
       quoted_click: 0.05, quoted_vqv: 0.0, follow_author: 4.0, post_unexplored: 0.015,
       post_video: 0.0,
-      cont_dwell_time: 0.006, cont_click_dwell_time: 0.4,
-      video_continuation: 0.0, user_video_continuation: 0.0,
-      not_interested: -52.272, block_author: -31.2, mute_author: -58.8,
+      cont_dwell_time: 0.0075, cont_click_dwell_time: 0.385,
+      video_continuation: 0.005, user_video_continuation: 0.0,
+      not_interested: -55.72, block_author: -31.2, mute_author: -58.8,
       report: -234.0, not_dwelled: -0.02
     };
     Object.keys(PARAM_RS).forEach(function (k) {
@@ -351,9 +351,9 @@
     // ranking_scorer.rs:105-128. cont_* terms and the bidirectional boost are
     // deliberately NOT in positive_sum.
     section("Weight sums (xai-value-model/weights.rs)");
-    check("positive_sum = 43.345", approx(C.weightSums.positive, 43.345, 1e-9), C.weightSums.positive);
-    check("negative_sum = 376.292", approx(C.weightSums.negative, 376.292, 1e-9), C.weightSums.negative);
-    check("total_sum = 419.637", approx(C.weightSums.total, 419.637, 1e-9), C.weightSums.total);
+    check("positive_sum = 43.465", approx(C.weightSums.positive, 43.465, 1e-9), C.weightSums.positive);
+    check("negative_sum = 379.74", approx(C.weightSums.negative, 379.74, 1e-9), C.weightSums.negative);
+    check("total_sum = 423.205", approx(C.weightSums.total, 423.205, 1e-9), C.weightSums.total);
     check("cont_dwell_time excluded from positive_sum",
       C.weightSums.positiveMembers.indexOf("cont_dwell_time") === -1);
     check("cont_click_dwell_time excluded from positive_sum, though now weighted 0.4",
