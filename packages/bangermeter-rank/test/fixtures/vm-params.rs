@@ -44,7 +44,7 @@ param!(
     20.0
 );
 param!(DwellWeight, f64, "rust_home_mixer_dwell_weight", 0.05);
-param!(QuoteWeight, f64, "rust_home_mixer_quote_weight", 5.0);
+param!(QuoteWeight, f64, "rust_home_mixer_quote_weight", 7.0);
 param!(
     QuotedClickWeight,
     f64,
@@ -97,13 +97,13 @@ param!(
     PostUnexploredWeight,
     f64,
     "rust_home_mixer_post_unexplored_weight",
-    0.015
+    0.02
 );
 param!(
     PostVideoWeight,
     f64,
     "rust_home_mixer_post_video_weight",
-    0.0
+    25.0
 );
 param!(
     GrokAnalyzeWeight,
@@ -121,7 +121,7 @@ param!(
     NotInterestedWeight,
     f64,
     "rust_home_mixer_not_interested_weight",
-    -55.72
+    -61.8
 );
 param!(
     BlockAuthorWeight,
