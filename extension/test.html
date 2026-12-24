@@ -52,12 +52,12 @@
       favorite: 0.708, reply: 5.0, retweet: 1.0, photo_expand: 0.05, video_open: 0.0,
       click: 0.274, open_link: 0.2, profile_click: 0.0, profile_visit_secs: 0.01,
       vqv: 0.0, share: 2.118,
-      share_via_dm: 5.0, share_via_copy_link: 20.0, dwell: 0.05, quote: 5.0,
-      quoted_click: 0.05, quoted_vqv: 0.0, follow_author: 4.0, post_unexplored: 0.015,
-      post_video: 0.0,
+      share_via_dm: 5.0, share_via_copy_link: 20.0, dwell: 0.05, quote: 7.0,
+      quoted_click: 0.05, quoted_vqv: 0.0, follow_author: 4.0, post_unexplored: 0.02,
+      post_video: 25.0,
       cont_dwell_time: 0.0075, cont_click_dwell_time: 0.385,
       video_continuation: 0.005, user_video_continuation: 0.0,
-      not_interested: -55.72, block_author: -31.2, mute_author: -58.8,
+      not_interested: -61.8, block_author: -31.2, mute_author: -58.8,
       report: -234.0, not_dwelled: -0.02
     };
     Object.keys(PARAM_RS).forEach(function (k) {
@@ -351,9 +351,9 @@
     // ranking_scorer.rs:105-128. cont_* terms and the bidirectional boost are
     // deliberately NOT in positive_sum.
     section("Weight sums (xai-value-model/weights.rs)");
-    check("positive_sum = 43.465", approx(C.weightSums.positive, 43.465, 1e-9), C.weightSums.positive);
-    check("negative_sum = 379.74", approx(C.weightSums.negative, 379.74, 1e-9), C.weightSums.negative);
-    check("total_sum = 423.205", approx(C.weightSums.total, 423.205, 1e-9), C.weightSums.total);
+    check("positive_sum = 70.47", approx(C.weightSums.positive, 70.47, 1e-9), C.weightSums.positive);
+    check("negative_sum = 385.82", approx(C.weightSums.negative, 385.82, 1e-9), C.weightSums.negative);
+    check("total_sum = 456.29", approx(C.weightSums.total, 456.29, 1e-9), C.weightSums.total);
     check("cont_dwell_time excluded from positive_sum",
       C.weightSums.positiveMembers.indexOf("cont_dwell_time") === -1);
     check("cont_click_dwell_time excluded from positive_sum",
@@ -366,8 +366,8 @@
       }));
     check("NEGATIVE_SCORES_OFFSET = 0.001", C.negativeScoresOffset === 0.001);
     // The negative-branch ceiling is negative_sum / total_sum × offset.
-    check("negative-offset note quotes the current ceiling (0.000897)",
-      /\[0, 0\.000897\)/.test(SF.negativeOffsetRule.note), SF.negativeOffsetRule.note);
+    check("negative-offset note quotes the current ceiling (0.000846)",
+      /\[0, 0\.000846\)/.test(SF.negativeOffsetRule.note), SF.negativeOffsetRule.note);
 
     // ---- where the live score is computed (moved Sept 24, 2026) ----
     // home-mixer's RankingScorer was deleted in 44d37eb; vm-ranker computes
