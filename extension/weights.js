@@ -85,7 +85,7 @@ var BANGERMETER_CONFIG = {
       note: "Rises to 20.0 (+15.0) on an ORIGINAL post from an author you mutually follow — see bidirectionalFollowReplyBoost. Down from 13.5 in the 2023 table. This boost IS the 'mutuals' change X's Head of Product announced on July 13, 2026 — xai-org's own docs/BIDIRECTIONAL_BOOST_CHANGE.md links that announcement to exactly this parameter (A/B tested at 0/5/10/15/20 from July 10, launched at 20.0 on July 13, reduced to 15.0 on July 24 2026). Press framed it as boosting mutuals' replies inside threads; the published implementation boosts original posts from mutuals in For You, and no thread ranker is in the repo." },
     retweet: { weight: 1.0, param: "rust_home_mixer_retweet_weight",
       provenance: "2026-published", label: "Reposts", observable: true },
-    quote: { weight: 5.0, param: "rust_home_mixer_quote_weight",
+    quote: { weight: 7.0, param: "rust_home_mixer_quote_weight",
       provenance: "2026-published", label: "Quotes",
       note: "Same weight as a reply. Quote counts are not exposed in the timeline DOM, so this is scored from the estimator only." },
     share: { weight: 2.118, param: "rust_home_mixer_share_weight",
@@ -111,10 +111,10 @@ var BANGERMETER_CONFIG = {
       note: "The December snapshot sets the direct video-open term to zero. Video can still affect other predicted signals; the separate carousel is not scored here." },
     quoted_click: { weight: 0.05, param: "rust_home_mixer_quoted_click_weight",
       provenance: "2026-published", label: "Quoted-post click" },
-    post_unexplored: { weight: 0.015, param: "rust_home_mixer_post_unexplored_weight",
+    post_unexplored: { weight: 0.02, param: "rust_home_mixer_post_unexplored_weight",
       provenance: "2026-published", label: "Post unexplored",
       note: "Viewer-specific novelty; Bangermeter does not estimate it. The remote ranker and the local fallback do not share the same out-of-network default." },
-    post_video: { weight: 0.0, param: "rust_home_mixer_post_video_weight",
+    post_video: { weight: 25.0, param: "rust_home_mixer_post_video_weight",
       provenance: "2026-published", label: "Post video",
       note: "ZEROED. Renamed from react_with_video on Oct 30, 2026 (7fef3ba), keeping the same Phoenix action slot (44 in recsys.proto), the same scoring term and 0.0 in both param.rs and vm-ranker/params.rs. It first appeared, as react_with_video, in the Oct 12, 2026 sync, published Oct 13. It is in positive_sum (xai-value-model/weights.rs), so turning it on would move the negative-offset scale. Which action the new name counts is not in the published code, and Bangermeter cannot see it either way." },
     cont_dwell_time: { weight: 0.0075, param: "rust_home_mixer_cont_dwell_time_weight",
@@ -157,7 +157,7 @@ var BANGERMETER_CONFIG = {
     // and logs it at weight 0.0.
 
     // Negative heads.
-    not_interested: { weight: -55.72, param: "rust_home_mixer_not_interested_weight",
+    not_interested: { weight: -61.8, param: "rust_home_mixer_not_interested_weight",
       provenance: "2026-published", label: "Not interested",
       note: "Published negative coefficient on the predicted Not interested action; it is not a per-click penalty or a count conversion." },
     block_author: { weight: -31.2, param: "rust_home_mixer_block_author_weight",
